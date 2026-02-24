@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "494980498660",
+    "project_id": "collabo-pop",
+    "storage_bucket": "collabo-pop.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:494980498660:android:d5d63752356e3d887598f1",
+        "android_client_info": {
+          "package_name": "com.collabopop.collabo_pop"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "494980498660-fifm224flop5re1k02rsapniu6ltvei8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDw6Ln-6WTw6OWXl20GsDoh561xZUpr_88"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "494980498660-fifm224flop5re1k02rsapniu6ltvei8.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

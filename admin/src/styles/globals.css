@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0D0D0D;
+  --card: #1A1A1A;
+  --card-light: #242424;
+  --accent: #C8FF00;
+  --grey: #888888;
+  --grey-light: #AAAAAA;
+  --red: #FF4444;
+  --divider: #2A2A2A;
+  --text: #FFFFFF;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Pretendard', -apple-system, sans-serif;
+}
+
+input, textarea, select {
+  background: var(--card);
+  border: 1px solid var(--card-light);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+  outline: none;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--accent);
+}
+
+button {
+  cursor: pointer;
+}
