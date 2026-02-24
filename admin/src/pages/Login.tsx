@@ -39,7 +39,7 @@ export default function Login({ onLogin }: LoginProps) {
           className="w-full"
           required
         />
-        {error && <p className="text-sm" style={{ color: 'var(--red)' }}>{error}</p>}
+        {error && <p className="text-sm" style={{ color: 'var(--pink)' }}>{error}</p>}
         <button
           type="submit"
           className="w-full py-3 rounded-lg font-bold text-black"

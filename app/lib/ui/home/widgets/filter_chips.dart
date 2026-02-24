@@ -32,7 +32,7 @@ class FilterChips extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: isSelected ? c.accent : c.card,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
                 labels[i],

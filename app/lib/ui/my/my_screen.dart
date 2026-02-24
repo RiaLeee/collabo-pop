@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/premium_provider.dart';
 import '../../providers/theme_provider.dart';
 import 'package:go_router/go_router.dart';
 import '../theme/app_colors.dart';
@@ -24,12 +25,12 @@ class MyScreen extends ConsumerWidget {
         children: [
           // 프로필
           GestureDetector(
-            onTap: isAnon ? () => _showLoginPrompt(context, ref) : null,
+            onTap: (isAnon || user == null) ? () => _showLoginPrompt(context, ref) : null,
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: c.card,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(4),
               ),
               child: Row(
                 children: [
@@ -44,13 +45,13 @@ class MyScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          isAnon ? '게스트' : (user?.email ?? '로그인 필요'),
+                          isAnon ? '게스트' : (user?.email ?? '로그인'),
                           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                         ),
                         if (isAnon)
                           Text(
-                            'Google 로그인으로 전환 →',
-                            style: TextStyle(fontSize: 12, color: c.accent),
+                            '로그인하고 더 많은 기능을 이용하세요 →',
+                            style: TextStyle(fontSize: 13, color: c.accent),
                           ),
                       ],
                     ),
@@ -69,7 +70,7 @@ class MyScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: c.red.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(4),
               ),
               child: Row(
                 children: [
@@ -94,7 +95,7 @@ class MyScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 border: Border.all(color: c.accent.withValues(alpha: 0.3)),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(4),
               ),
               child: Row(
                 children: [
@@ -106,8 +107,8 @@ class MyScreen extends ConsumerWidget {
                       children: [
                         const Text('프리미엄', style: TextStyle(fontWeight: FontWeight.w600)),
                         Text(
-                          '광고 제거 + 종료 임박 푸시',
-                          style: TextStyle(fontSize: 12, color: c.grey),
+                          '광고 제거 · 테마 무제한 · 메모 기능',
+                          style: TextStyle(fontSize: 13, color: c.grey),
                         ),
                       ],
                     ),
@@ -141,52 +142,9 @@ class MyScreen extends ConsumerWidget {
     );
   }
 
-  // ── Google 로그인 유도 ──
+  // ── 로그인 유도 ──
   void _showLoginPrompt(BuildContext context, WidgetRef ref) {
-    final c = AppColors.of(context);
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: c.background,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (_) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.account_circle, size: 48, color: c.accent),
-            const SizedBox(height: 14),
-            const Text('Google 로그인', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 8),
-            Text(
-              '로그인하면 저장한 이벤트와 관심 브랜드가\n기기 변경 시에도 유지됩니다.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: c.grey, height: 1.5),
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () async {
-                  Navigator.pop(context);
-                  try {
-                    await ref.read(authServiceProvider).signInWithGoogle();
-                  } catch (_) {}
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: c.accent,
-                  foregroundColor: c.background,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                ),
-                child: const Text('Google로 로그인', style: TextStyle(fontWeight: FontWeight.w600)),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    context.push('/login');
   }
 
   // ── 프리미엄 안내 ──
@@ -196,7 +154,7 @@ class MyScreen extends ConsumerWidget {
       context: context,
       backgroundColor: c.background,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
       ),
       builder: (_) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
@@ -213,15 +171,16 @@ class MyScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
             _premiumItem(c, Icons.block, '광고 완전 제거'),
-            _premiumItem(c, Icons.notifications_active, '종료 임박 이벤트 푸시 알림'),
-            _premiumItem(c, Icons.star, '관심 브랜드 신규 이벤트 알림'),
+            _premiumItem(c, Icons.favorite, '관심 브랜드 무제한 등록 (무료: 3개)'),
+            _premiumItem(c, Icons.edit_note, '이벤트 메모 기능'),
+            _premiumItem(c, Icons.palette, '테마 색상 무제한 변경'),
             const SizedBox(height: 20),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 14),
               decoration: BoxDecoration(
                 color: c.cardLight,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
                 '준비 중입니다',
@@ -242,7 +201,7 @@ class MyScreen extends ConsumerWidget {
         children: [
           Icon(icon, size: 18, color: c.accent),
           const SizedBox(width: 10),
-          Text(text, style: const TextStyle(fontSize: 14)),
+          Text(text, style: const TextStyle(fontSize: 15)),
         ],
       ),
     );
@@ -255,7 +214,7 @@ class MyScreen extends ConsumerWidget {
       context: context,
       backgroundColor: c.background,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
       ),
       builder: (_) => const _NotificationSettingsSheet(),
     );
@@ -279,9 +238,9 @@ class MyScreen extends ConsumerWidget {
     final c = AppColors.of(context);
     return ListTile(
       leading: Icon(icon, color: c.greyLight, size: 22),
-      title: Text(title, style: const TextStyle(fontSize: 14)),
+      title: Text(title, style: const TextStyle(fontSize: 15)),
       trailing: trailing != null
-          ? Text(trailing, style: TextStyle(color: c.grey, fontSize: 12))
+          ? Text(trailing, style: TextStyle(color: c.grey, fontSize: 13))
           : Icon(Icons.chevron_right, color: c.grey, size: 20),
       onTap: onTap,
       contentPadding: EdgeInsets.zero,
@@ -333,8 +292,8 @@ class _NotificationSettingsSheetState extends State<_NotificationSettingsSheet> 
       padding: const EdgeInsets.only(bottom: 4),
       child: SwitchListTile(
         contentPadding: EdgeInsets.zero,
-        title: Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-        subtitle: Text(subtitle, style: TextStyle(fontSize: 12, color: c.grey)),
+        title: Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
+        subtitle: Text(subtitle, style: TextStyle(fontSize: 13, color: c.grey)),
         value: value,
         activeTrackColor: c.accent,
         onChanged: onChanged,
@@ -364,9 +323,12 @@ class _ThemePickerSheet extends ConsumerWidget {
     ('퍼플', [CollabTheme.purpleLight, CollabTheme.purpleDark]),
   ];
 
+  static const _freeThemes = {CollabTheme.limeLight, CollabTheme.limeDark};
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final current = ref.watch(themeProvider);
+    final isPremium = ref.watch(isPremiumProvider).value ?? false;
     final c = AppColors.of(context);
 
     return PopScope(
@@ -376,7 +338,7 @@ class _ThemePickerSheet extends ConsumerWidget {
       child: Container(
         decoration: BoxDecoration(
           color: c.background,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
         ),
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
         child: Column(
@@ -417,10 +379,10 @@ class _ThemePickerSheet extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             // Light row
-            _themeRow(context, current, '화이트', [for (final g in _groups) g.$2[0]]),
+            _themeRow(context, current, isPremium, '화이트', [for (final g in _groups) g.$2[0]]),
             const SizedBox(height: 8),
             // Dark row
-            _themeRow(context, current, '블랙', [for (final g in _groups) g.$2[1]]),
+            _themeRow(context, current, isPremium, '블랙', [for (final g in _groups) g.$2[1]]),
             const SizedBox(height: 20),
             // Apply / Cancel buttons
             Row(
@@ -435,7 +397,7 @@ class _ThemePickerSheet extends ConsumerWidget {
                       side: BorderSide(color: c.divider),
                       foregroundColor: c.grey,
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
                     ),
                     child: const Text('취소', style: TextStyle(fontWeight: FontWeight.w600)),
                   ),
@@ -451,7 +413,7 @@ class _ThemePickerSheet extends ConsumerWidget {
                       backgroundColor: c.accent,
                       foregroundColor: c.background,
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
                     ),
                     child: const Text('적용', style: TextStyle(fontWeight: FontWeight.w600)),
                   ),
@@ -464,7 +426,7 @@ class _ThemePickerSheet extends ConsumerWidget {
     );
   }
 
-  Widget _themeRow(BuildContext context, CollabTheme current, String label, List<CollabTheme> themes) {
+  Widget _themeRow(BuildContext context, CollabTheme current, bool isPremium, String label, List<CollabTheme> themes) {
     final c = AppColors.of(context);
     return Row(
       children: [
@@ -474,19 +436,32 @@ class _ThemePickerSheet extends ConsumerWidget {
         ),
         ...themes.map((theme) {
           final isSelected = theme == current;
+          final isLocked = !isPremium && !_freeThemes.contains(theme);
           final bgColor = theme.isDark ? const Color(0xFF0D0D0D) : const Color(0xFFFFFFFF);
           final accentColor = theme.accentColor;
 
           return Expanded(
             child: GestureDetector(
-              onTap: () => onPreview(theme),
+              onTap: () {
+                if (isLocked) {
+                  ScaffoldMessenger.of(context).clearSnackBars();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('프리미엄 회원 전용 기능입니다.'),
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
+                  return;
+                }
+                onPreview(theme);
+              },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
                 height: 56,
                 margin: const EdgeInsets.symmetric(horizontal: 4),
                 decoration: BoxDecoration(
-                  color: bgColor,
-                  borderRadius: BorderRadius.circular(12),
+                  color: isLocked ? bgColor.withValues(alpha: 0.4) : bgColor,
+                  borderRadius: BorderRadius.circular(4),
                   border: isSelected
                       ? Border.all(color: accentColor, width: 2.5)
                       : Border.all(color: c.divider),
@@ -496,13 +471,20 @@ class _ThemePickerSheet extends ConsumerWidget {
                     Center(
                       child: Container(
                         width: 24, height: 24,
-                        decoration: BoxDecoration(color: accentColor, shape: BoxShape.circle),
+                        decoration: BoxDecoration(
+                          color: isLocked ? accentColor.withValues(alpha: 0.3) : accentColor,
+                          shape: BoxShape.circle,
+                        ),
                       ),
                     ),
                     if (isSelected)
                       Positioned(
                         right: 4, top: 4,
                         child: Icon(Icons.check_circle, color: accentColor, size: 16),
+                      ),
+                    if (isLocked)
+                      Center(
+                        child: Icon(Icons.lock, color: c.grey, size: 16),
                       ),
                   ],
                 ),

@@ -74,7 +74,7 @@ export default function InquiryList() {
                       <span
                         className="text-xs font-bold px-2 py-1 rounded"
                         style={{
-                          color: inq.replied ? 'var(--accent)' : 'var(--red)',
+                          color: inq.replied ? 'var(--accent)' : 'var(--pink)',
                           background: 'var(--bg)',
                         }}
                       >

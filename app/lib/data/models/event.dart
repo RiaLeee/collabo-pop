@@ -12,6 +12,7 @@ class Event {
   final String? sourceUrl;
   final String? imageUrl;
   final String status; // draft, published, ended
+  final String? endCondition; // null or 'soldout'
   final DateTime createdAt;
   final int saveCount;
 
@@ -27,13 +28,23 @@ class Event {
     this.sourceUrl,
     this.imageUrl,
     this.status = 'published',
+    this.endCondition,
     required this.createdAt,
     this.saveCount = 0,
   });
 
-  int get dDay => endDate.difference(DateTime.now()).inDays;
-  bool get isEnding => dDay <= 2 && dDay >= 0;
-  bool get isEnded => DateTime.now().isAfter(endDate);
+  /// 종료일 기준 남은 일수 (내부 계산용).
+  int get dDayEnd => endDate.difference(DateTime.now()).inDays;
+
+  /// 표시용 D-day: 진행 예정은 시작일 기준, 나머지는 종료일 기준.
+  int get dDay => isUpcoming
+      ? startDate.difference(DateTime.now()).inDays
+      : dDayEnd;
+
+  bool get isEnding => endCondition != 'soldout' && dDayEnd <= 2 && dDayEnd >= 0;
+  bool get isEnded => endCondition != 'soldout' && DateTime.now().isAfter(endDate);
+  bool get isUpcoming => DateTime.now().isBefore(startDate);
+  bool get isSoldoutType => endCondition == 'soldout';
   int get durationDays => endDate.difference(startDate).inDays;
 
   factory Event.fromFirestore(DocumentSnapshot doc) {
@@ -43,14 +54,15 @@ class Event {
       brand: d['brand'] ?? '',
       title: d['title'] ?? '',
       description: d['description'] ?? '',
-      startDate: (d['startDate'] as Timestamp).toDate(),
-      endDate: (d['endDate'] as Timestamp).toDate(),
+      startDate: (d['startDate'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      endDate: (d['endDate'] as Timestamp?)?.toDate() ?? DateTime.now(),
       location: d['location'] ?? '',
       visitRequired: d['visitRequired'] ?? false,
       sourceUrl: d['sourceUrl'],
       imageUrl: d['imageUrl'],
       status: d['status'] ?? 'published',
-      createdAt: (d['createdAt'] as Timestamp).toDate(),
+      endCondition: d['endCondition'],
+      createdAt: (d['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       saveCount: (d['saveCount'] as int?) ?? 0,
     );
   }
@@ -66,6 +78,7 @@ class Event {
     'sourceUrl': sourceUrl,
     'imageUrl': imageUrl,
     'status': status,
+    if (endCondition != null) 'endCondition': endCondition,
     'createdAt': Timestamp.fromDate(createdAt),
   };
 }

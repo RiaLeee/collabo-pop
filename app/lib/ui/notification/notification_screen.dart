@@ -103,7 +103,7 @@ class _NotifTile extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: c.card,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(4),
         ),
         child: Row(
           children: [
@@ -112,7 +112,7 @@ class _NotifTile extends StatelessWidget {
               height: 40,
               decoration: BoxDecoration(
                 color: c.cardLight,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(4),
               ),
               child: Icon(notif.icon, color: c.accent, size: 20),
             ),
@@ -123,12 +123,12 @@ class _NotifTile extends StatelessWidget {
                 children: [
                   Text(
                     notif.title,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     notif.body,
-                    style: TextStyle(fontSize: 12, color: c.grey),
+                    style: TextStyle(fontSize: 13, color: c.grey),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),

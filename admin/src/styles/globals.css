@@ -4,12 +4,16 @@
   --bg: #0D0D0D;
   --card: #1A1A1A;
   --card-light: #242424;
-  --accent: #C8FF00;
+  --text: #FFFFFF;
   --grey: #888888;
   --grey-light: #AAAAAA;
-  --red: #FF4444;
   --divider: #2A2A2A;
-  --text: #FFFFFF;
+
+  /* CollaboPop Brand Colors */
+  --accent: #C8FF00;     /* 라임 — 메인 액센트, 성공 */
+  --pink: #FF6B9D;       /* 핑크 — 위험, 삭제, 종료 */
+  --cyan: #00D4FF;       /* 시안 — 정보, 진행중 */
+  --purple: #A855F7;     /* 퍼플 — 경고, 대기 */
 }
 
 body {

@@ -39,14 +39,14 @@ class AppTheme {
       cardTheme: CardThemeData(
         color: colors.card,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderRadius: BorderRadius.all(Radius.circular(4)),
         ),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: colors.card,
         selectedColor: colors.accent,
         labelStyle: TextStyle(color: colors.white, fontSize: 13),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         side: BorderSide.none,
       ),
       textTheme: TextTheme(

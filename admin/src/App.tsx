@@ -6,6 +6,8 @@ import EventList from './pages/EventList';
 import InquiryList from './pages/InquiryList';
 import Login from './pages/Login';
 import KeywordScan from './pages/KeywordScan';
+import EventArchive from './pages/EventArchive';
+import UserList from './pages/UserList';
 
 
 function App() {
@@ -70,6 +72,7 @@ function App() {
           <nav className="flex gap-4 items-center">
             <Link to="/events" className="text-sm" style={{ color: 'var(--grey)', textDecoration: 'none' }}>이벤트</Link>
             <Link to="/inquiries" className="text-sm" style={{ color: 'var(--grey)', textDecoration: 'none' }}>문의</Link>
+            <Link to="/users" className="text-sm" style={{ color: 'var(--grey)', textDecoration: 'none' }}>회원</Link>
             <Link to="/scan" className="text-sm" style={{ color: 'var(--grey)', textDecoration: 'none' }}>AI 스캔</Link>
             <button
               onClick={handleLogout}
@@ -86,7 +89,9 @@ function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/events" element={<EventList />} />
           <Route path="/events/create" element={<EventCreate />} />
+          <Route path="/events/ended" element={<EventArchive />} />
           <Route path="/inquiries" element={<InquiryList />} />
+          <Route path="/users" element={<UserList />} />
           <Route path="/scan" element={<KeywordScan />} />
 
           <Route path="*" element={<Navigate to="/" />} />

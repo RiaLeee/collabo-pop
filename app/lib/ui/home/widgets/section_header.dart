@@ -11,23 +11,29 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 10),
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 10),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
+          Container(
+            width: 3,
+            height: 16,
+            margin: const EdgeInsets.only(right: 8),
+            color: c.accent,
+          ),
           Text(
             title,
             style: TextStyle(
-              fontSize: 18,
+              fontSize: 16,
               fontWeight: FontWeight.w700,
               color: c.white,
             ),
           ),
+          const Spacer(),
           if (onMore != null)
             GestureDetector(
               onTap: onMore,
               child: Text(
-                '더보기',
+                '더보기 →',
                 style: TextStyle(fontSize: 13, color: c.grey),
               ),
             ),

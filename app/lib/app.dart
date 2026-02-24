@@ -12,6 +12,7 @@ import 'ui/search/search_screen.dart';
 import 'ui/notification/notification_screen.dart';
 import 'ui/my/contact_screen.dart';
 import 'ui/my/fav_brands_screen.dart';
+import 'ui/auth/login_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
 
@@ -57,6 +58,11 @@ final router = GoRouter(
       path: '/fav-brands',
       parentNavigatorKey: _rootKey,
       builder: (_, __) => const FavBrandsScreen(),
+    ),
+    GoRoute(
+      path: '/login',
+      parentNavigatorKey: _rootKey,
+      builder: (_, __) => const LoginScreen(),
     ),
   ],
 );

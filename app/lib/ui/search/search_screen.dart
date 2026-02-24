@@ -15,6 +15,7 @@ class SearchScreen extends ConsumerStatefulWidget {
 
 class _SearchScreenState extends ConsumerState<SearchScreen> {
   final _ctrl = TextEditingController();
+  String _query = '';
 
   @override
   void dispose() {
@@ -22,13 +23,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     super.dispose();
   }
 
-  void _search(String q) {
-    ref.read(searchQueryProvider.notifier).set(q);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final results = ref.watch(searchResultsProvider);
+    final events = ref.watch(eventsProvider);
     final c = AppColors.of(context);
 
     return Scaffold(
@@ -38,37 +35,49 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           autofocus: true,
           style: TextStyle(color: c.white),
           decoration: InputDecoration(
-            hintText: '브랜드, 이벤트명 검색',
+            hintText: '브랜드, 이벤트명, 위치 검색',
             hintStyle: TextStyle(color: c.grey),
             border: InputBorder.none,
           ),
-          onSubmitted: _search,
+          onChanged: (v) => setState(() => _query = v.toLowerCase()),
         ),
         actions: [
+          if (_query.isNotEmpty)
+            IconButton(
+              icon: Icon(Icons.close, color: c.grey, size: 20),
+              onPressed: () {
+                _ctrl.clear();
+                setState(() => _query = '');
+              },
+            ),
           TextButton(
             onPressed: () => context.pop(),
             child: Text('취소', style: TextStyle(color: c.grey)),
           ),
         ],
       ),
-      body: results.when(
+      body: events.when(
         loading: () => Center(child: CircularProgressIndicator(color: c.accent)),
         error: (e, _) => Center(child: Text('$e')),
         data: (list) {
-          if (_ctrl.text.isEmpty) {
+          if (_query.isEmpty) {
             return Center(
               child: Text('검색어를 입력하세요', style: TextStyle(color: c.grey)),
             );
           }
-          if (list.isEmpty) {
+          final results = list.where((e) =>
+              e.title.toLowerCase().contains(_query) ||
+              e.brand.toLowerCase().contains(_query) ||
+              e.location.toLowerCase().contains(_query)).toList();
+          if (results.isEmpty) {
             return const EmptyState(message: '검색 결과가 없어요');
           }
           return ListView.builder(
             padding: const EdgeInsets.all(16),
-            itemCount: list.length,
+            itemCount: results.length,
             itemBuilder: (_, i) => EventCard(
-              event: list[i],
-              onTap: () => context.push('/detail/${list[i].id}'),
+              event: results[i],
+              onTap: () => context.push('/detail/${results[i].id}'),
             ),
           );
         },

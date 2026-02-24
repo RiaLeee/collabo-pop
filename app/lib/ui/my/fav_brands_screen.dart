@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/event_provider.dart';
 import '../../providers/fav_brand_provider.dart';
+import '../../providers/premium_provider.dart';
 import '../theme/app_colors.dart';
 
 class FavBrandsScreen extends ConsumerWidget {
@@ -69,10 +70,32 @@ class FavBrandsScreen extends ConsumerWidget {
                       title: Text(brand, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
                       subtitle: Text(
                         '진행 중 이벤트 $eventCount개',
-                        style: TextStyle(fontSize: 12, color: c.grey),
+                        style: TextStyle(fontSize: 13, color: c.grey),
                       ),
                       trailing: GestureDetector(
-                        onTap: () => toggleFavBrand(brand),
+                        onTap: () async {
+                          final result = await toggleFavBrand(brand);
+                          if (context.mounted) {
+                            String? msg;
+                            switch (result) {
+                              case BrandResult.ok:
+                                break;
+                              case BrandResult.loginRequired:
+                                msg = '회원 전용 기능입니다. 로그인 후 이용해주세요.';
+                              case BrandResult.limitReached:
+                                msg = '프리미엄 회원 전용 기능입니다. (무료 회원: 최대 $kMemberBrandLimit개)';
+                              case BrandResult.failed:
+                                msg = '오류가 발생했습니다. 다시 시도해주세요.';
+                            }
+                            if (msg != null) {
+                              ScaffoldMessenger.of(context).clearSnackBars();
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                content: Text(msg),
+                                duration: const Duration(seconds: 2),
+                              ));
+                            }
+                          }
+                        },
                         child: AnimatedSwitcher(
                           duration: const Duration(milliseconds: 200),
                           child: Icon(
